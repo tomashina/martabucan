@@ -37,7 +37,7 @@ class DailyPricePublicationTest extends TestCase
             $xml = simplexml_load_string($this->get(route('pricing.download', $latest))->assertOk()->getContent());
             $this->assertSame('2026-11-17T00:05:00+01:00', (string) $xml->datum_objave);
             $this->assertSame('2026-11-16', (string) $xml->vrijedi_od);
-            $this->assertSame('2026-11-16', (string) $xml->usluge->usluga[0]->sidrena_cijena['datum']);
+            $this->assertSame('2026-09-10', (string) $xml->usluge->usluga[0]->sidrena_cijena['datum']);
         }
 
         $this->artisan('prices:publish-daily')->assertSuccessful();
@@ -56,6 +56,27 @@ class DailyPricePublicationTest extends TestCase
         $this->artisan('prices:publish-daily')->assertSuccessful();
         $this->assertSame(7, PriceListVersion::count());
         $this->assertSame('25.00', PriceListVersion::where('locale', 'hr')->latest('id')->firstOrFail()->payload['items'][0]['amount']);
+    }
+
+    public function test_external_daily_job_refreshes_both_downloads_once_and_reports_incomplete_data(): void
+    {
+        $this->seed(PriceListSeeder::class);
+        $this->travel(1)->days();
+        $result = $this->getJson('/cjenik/dnevna-objava')->assertOk();
+        foreach (['hr', 'de'] as $locale) {
+            $version = PriceListVersion::where('locale', $locale)->latest('id')->firstOrFail();
+            $result->assertJsonPath("files.$locale.url", route('pricing.download', $version));
+            $this->assertCount(36, simplexml_load_string($this->get(route('pricing.download', $version))->assertOk()->getContent())->usluge->usluga);
+        }
+        $this->getJson('/cjenik/dnevna-objava')->assertExactJson($result->json());
+        $this->artisan('prices:publish-daily')->assertSuccessful();
+        $this->assertSame(4, PriceListVersion::count());
+
+        $prices = SiteContent::section('prices', 'de');
+        $prices['items'][0]['amount'] = null;
+        SiteContent::where('key', 'de.prices')->firstOrFail()->update(['value' => $prices]);
+        $this->getJson('/cjenik/dnevna-objava')->assertStatus(503)->assertJsonMissingPath('files.de');
+        $this->assertSame(4, PriceListVersion::count());
     }
 
     public function test_incomplete_locale_fails_without_replacing_its_history_and_other_locale_still_publishes(): void

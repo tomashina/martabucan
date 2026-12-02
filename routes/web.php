@@ -22,6 +22,7 @@ Route::middleware(SetSiteLocale::class.':de')->prefix('de')->name('de.')->group(
     Route::get('/{page}', [SiteController::class, 'legal'])->where('page', 'datenschutz|cookies|nutzungsbedingungen|impressum');
 });
 Route::redirect('/index.html', '/', 301);
+Route::get('/cjenik/dnevna-objava', [PriceDownloadController::class, 'daily'])->middleware('throttle:10,1');
 Route::get('/cjenik/datoteke/{version}.xml', [PriceDownloadController::class, 'download'])->whereNumber('version')->name('pricing.download');
 Route::redirect('/de.html', '/de', 301);
 Route::get('/robots.txt', function () {

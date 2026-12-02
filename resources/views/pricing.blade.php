@@ -27,6 +27,9 @@
                     <a class="text-link" href="{{ route(app()->getLocale() === 'de' ? 'de.pricing.archive' : 'pricing.archive') }}">{{ $site['ui']['price_archive'] }}</a>
                 </div>
             @endif
+            @if(collect($site['prices']['items'])->contains('anchor_unverified', true))
+                <p class="price-footnote" id="price-reference-note">{{ $site['ui']['price_reference_note'] }}</p>
+            @endif
             <div class="price-list-heading"><span>{{ $site['ui']['price_service'] }}</span><span>{{ $site['ui']['price_amount'] }}</span></div>
             @foreach(collect($site['prices']['items'])->groupBy(fn ($price) => trim($price['category'] ?? '')) as $category => $prices)
                 <div class="price-category" @if($category !== '') role="group" aria-labelledby="price-category-{{ $loop->index }}" @endif>
@@ -41,8 +44,8 @@
                                     @if(isset($price['anchor_amount']) && $price['anchor_amount'] !== '')
                                         @php $anchorDate = \App\Support\PricePublication::anchorDate($site['prices'], $price); @endphp
                                         <span class="price-reference">
-                                            <span class="price-reference-label">@if($anchorDate){{ $site['ui']['price_on_date'] }} <time datetime="{{ $anchorDate }}">{{ \Carbon\Carbon::parse($anchorDate)->format('d. m. Y.') }}</time>@else{{ $site['ui']['reference_price'] }}@endif</span>
-                                            <span>{{ number_format((float) $price['anchor_amount'], 2, ',', '.') }} €</span>
+                                            <span class="price-reference-label">@if($anchorDate){{ $site['ui']['price_on_date'] }} <time datetime="{{ $anchorDate }}">{{ \Carbon\Carbon::parse($anchorDate)->format(app()->getLocale() === 'hr' ? 'd.m.Y.' : 'd.m.Y') }}</time>@else{{ $site['ui']['reference_price'] }}@endif</span>
+                                            <span>{{ number_format((float) $price['anchor_amount'], 2, ',', '.') }} €@if(!empty($price['anchor_unverified']))<sup aria-describedby="price-reference-note">*</sup>@endif</span>
                                         </span>
                                     @endif
                                 @else<span class="price-pending">{{ $site['ui']['price_on_request'] }}</span>@endif

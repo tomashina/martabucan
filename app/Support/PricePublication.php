@@ -30,7 +30,7 @@ class PricePublication
                 'anchor_date' => $date, 'from' => (bool) ($item['from'] ?? false),
                 'special_sale' => (bool) ($item['special_sale'] ?? false),
                 'special_sale_name' => ($item['special_sale'] ?? false) ? trim($item['special_sale_name']) : '',
-            ];
+            ] + (!empty($item['anchor_unverified']) ? ['anchor_unverified' => true] : []);
         }
         if (!$items) return null;
         return [
@@ -66,6 +66,6 @@ class PricePublication
             $publishedToday = $latest && $latest->published_at->timezone('Europe/Zagreb')->isSameDay($publishedAt);
             if ($latest && hash_equals($latest->content_hash, $hash) && (!$ensureToday || $publishedToday)) return $latest;
             return PriceListVersion::create(['locale' => $locale, 'content_hash' => $hash, 'payload' => $payload, 'published_at' => $publishedAt]);
-        });
+        }, attempts: 5);
     }
 }

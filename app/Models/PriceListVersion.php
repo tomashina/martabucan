@@ -55,6 +55,7 @@ class PriceListVersion extends Model
             $xml->endElement();
             $xml->startElement('sidrena_cijena');
             $xml->writeAttribute('datum', $item['anchor_date']);
+            if (!empty($item['anchor_unverified'])) $xml->writeAttribute('status', 'nepotvrdeno');
             $xml->text($item['anchor_amount']);
             $xml->endElement();
             $xml->endElement();

@@ -5,12 +5,29 @@ namespace App\Http\Controllers;
 use App\Models\PriceListVersion;
 use App\Models\SiteContent;
 use App\Support\PricePublication;
+use App\Support\SiteLocale;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Response;
 use Illuminate\View\View;
 
 class PriceDownloadController
 {
+    public function daily(PricePublication $publication): JsonResponse
+    {
+        $files = [];
+        foreach (array_keys(SiteLocale::LANGUAGES) as $locale) {
+            $version = $publication->publish($locale, ensureToday: true);
+            if ($version) $files[$locale] = [
+                'url' => route('pricing.download', $version),
+                'published_at' => $version->published_at->timezone('Europe/Zagreb')->toIso8601String(),
+            ];
+        }
+
+        $complete = count($files) === count(SiteLocale::LANGUAGES);
+        return response()->json(['files' => $files], $complete ? 200 : 503, ['Cache-Control' => 'no-store']);
+    }
+
     public function current(PricePublication $publication): RedirectResponse
     {
         $version = $publication->current(app()->getLocale());

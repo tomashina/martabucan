@@ -28,13 +28,14 @@ class PriceListSeeder extends Seeder
                             'detail' => $item['detail_'.$locale] ?? '',
                             'amount' => $item['amount'],
                             'anchor_amount' => $item['amount'],
+                            'anchor_unverified' => true,
                             'from' => false,
                         ];
                     }
                 }
                 $prices['note'] = $note;
                 $prices['valid_from'] = '2026-11-16';
-                $prices['anchor_date'] = '2026-11-16';
+                $prices['anchor_date'] = '2026-09-10';
                 SiteContent::updateOrCreate(['key' => SiteContent::storageKey('prices', $locale)], ['value' => $prices]);
             }
         });

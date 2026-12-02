@@ -74,7 +74,7 @@ class AdminSettingsTest extends TestCase
         $payload['fields']['items'][0]['amount']='80'; $payload['fields']['items'][0]['anchor_amount']='120';
         $this->put('/admin/pages/pricing/content',$payload)->assertSessionHasNoErrors();
         $this->assertEquals(120,SiteContent::section('prices')['items'][0]['anchor_amount']);
-        $this->get('/cjenik')->assertSee('class="price-reference"',false)->assertDontSee('<del',false)->assertSee('120,00 €')->assertSee('80,00 €')->assertSee('10. 09. 2026.');
+        $this->get('/cjenik')->assertSee('class="price-reference"',false)->assertDontSee('<del',false)->assertSee('120,00 €')->assertSee('80,00 €')->assertSee('10.09.2026.');
         $payload=$this->payload('pricing','content'); $payload['fields']['items'][0]['anchor_amount']='80';
         $payload['fields']['valid_from']='2026-11-16';
         $this->put('/admin/pages/pricing/content',$payload)->assertSessionHasNoErrors();

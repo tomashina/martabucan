@@ -23,6 +23,7 @@ class PriceListTest extends TestCase
             $this->assertCount(36, $prices['items']);
             $this->assertSame([5, 8, 4, 3, 10, 3, 3], array_values(array_count_values(array_column($prices['items'], 'category'))));
             $this->assertSame('2026-11-16', $prices['valid_from']);
+            $this->assertSame('2026-09-10', $prices['anchor_date']);
             // PDF visual reading: periodontal prices are 40/33/40, extractions 20/40/50.
             $this->assertSame([40, 33, 40], array_column(array_slice($prices['items'], 17, 3), 'amount'));
             $this->assertSame([20, 40, 50], array_column(array_slice($prices['items'], 30, 3), 'amount'));
@@ -31,6 +32,8 @@ class PriceListTest extends TestCase
                 $this->assertFalse($item['from']);
             }
             $response = $this->get($url)->assertOk()->assertSee('16. 11. 2026.')
+                ->assertSee($locale === 'hr' ? 'Cijena na dan' : 'Preis am')->assertSee('10.09.2026')
+                ->assertSee('id="price-reference-note"', false)
                 ->assertDontSee('<del', false)->assertSee('class="price-reference"', false);
             $this->assertSame(36, substr_count($response->getContent(), 'class="price-reference"'));
             $this->assertSame(7, substr_count($response->getContent(), 'class="price-category-title"'));

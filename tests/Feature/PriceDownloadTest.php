@@ -41,7 +41,8 @@ class PriceDownloadTest extends TestCase
             $this->assertCount(36, $xml->usluge->usluga);
             $this->assertSame('20.00', (string) $xml->usluge->usluga[0]->maloprodajna_cijena);
             $this->assertSame('20.00', (string) $xml->usluge->usluga[0]->sidrena_cijena);
-            $this->assertSame('2026-11-16', (string) $xml->usluge->usluga[0]->sidrena_cijena['datum']);
+            $this->assertSame('2026-09-10', (string) $xml->usluge->usluga[0]->sidrena_cijena['datum']);
+            $this->assertSame('nepotvrdeno', (string) $xml->usluge->usluga[0]->sidrena_cijena['status']);
             $this->assertSame('false', (string) $xml->usluge->usluga[0]->posebni_oblik_prodaje->primijenjen);
             $this->assertSame('01', (string) $xml->usluzni_objekt->oznaka);
             $this->assertSame('EUR', (string) $xml['valuta']);
@@ -97,8 +98,8 @@ class PriceDownloadTest extends TestCase
         $this->assertSame('2026-09-10', (string) $xml->usluge->usluga[0]->sidrena_cijena['datum']);
         $this->assertSame('2026-11-16', (string) $xml->usluge->usluga[1]->sidrena_cijena['datum']);
         $this->assertSame('Akcija & pregled <kontrola>', (string) $xml->usluge->usluga[0]->posebni_oblik_prodaje->naziv);
-        $this->get('/cjenik')->assertSee('10. 09. 2026.')->assertSee('16. 11. 2026.')->assertDontSee('<del', false);
-        $this->get('/de/preise')->assertDontSee('10. 09. 2026.');
+        $this->get('/cjenik')->assertSee('10.09.2026.')->assertSee('16.11.2026.')->assertDontSee('<del', false);
+        $this->get('/de/preise')->assertSee('10.09.2026')->assertDontSee('datetime="2026-11-16"', false);
     }
 
     public function test_incomplete_published_prices_are_rejected_without_changing_the_current_version(): void
@@ -116,7 +117,7 @@ class PriceDownloadTest extends TestCase
         $this->put('/admin/pages/pricing/content', $payload)->assertSessionHasErrors('fields.items.0.special_sale_name');
         $this->assertSame(1, PriceListVersion::where('locale', 'hr')->count());
         $this->assertEquals(20, SiteContent::section('prices')['items'][0]['amount']);
-        $this->assertSame('2026-11-16', SiteContent::section('prices')['anchor_date']);
+        $this->assertSame('2026-09-10', SiteContent::section('prices')['anchor_date']);
     }
 
     public function test_address_changes_publish_new_versions_without_rewriting_previous_downloads(): void

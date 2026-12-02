@@ -64,6 +64,7 @@ $pages = [
     'name'=>$f('Naziv usluge','','text',['required'=>true]),'category'=>$f('Kategorija','','text',['help'=>'Stavke s istim nazivom kategorije prikazuju se zajedno. Redoslijed kategorija prati prvu pripadajuću stavku.']),'detail'=>$f('Kratki opis','','text'),'amount'=>$f('Aktualna cijena (EUR)','','number'),
     'anchor_amount'=>$f('Sidrena cijena (EUR)','','number',['placeholder'=>'Nije postavljena','help'=>'Cijena na referentni datum. Prikazuje se uvijek, i kada je jednaka ili niža od aktualne cijene.']),
     'anchor_date'=>$f('Poseban datum sidrene cijene','','date',['help'=>'Ostavite prazno za zajednički datum cjenika. Za novu uslugu unesite datum prvog uvrštenja u ponudu.']),
+    'anchor_unverified'=>$f('Iznos za referentni datum','','boolean',['options'=>[0=>'Potvrđen iznos',1=>'Iznos iz dostavljenog cjenika, bez zasebne evidencije']]),
     'from'=>$f('Vrsta cijene','','boolean'),
     'special_sale'=>$f('Posebni oblik prodaje','','boolean',['options'=>[0=>'Ne — redovna cijena',1=>'Da — posebni oblik prodaje']]),
     'special_sale_name'=>$f('Naziv posebnog oblika prodaje','','text',['help'=>'Obavezno ako je odabran posebni oblik prodaje, npr. akcijska prodaja.']),

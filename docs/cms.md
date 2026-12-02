@@ -18,7 +18,7 @@ Cjenik od 16. 11. 2026. prepisan je iz datoteke `CJENIK-PDF.pdf` koju je ordinac
 
 ## XML i povijest cjenika
 
-Nadogradnja za XML zahtijeva `php artisan migrate --force` (na hostingu `ea-php84 artisan migrate --force`). Ne ponavljati unos seederom. Migracija zadržava unesene iznose i prenosi njihov postojeći datum u zaseban datum sidrenja; ne pretpostavlja da su cijene od 16. 11. vrijedile i 10. 9. 2026. Za zakonski referentni datum vlasnik mora provjeriti tadašnje cijene te urediti datum i eventualno iznose u oba jezika.
+Zajednički referentni datum za uvezene usluge je 10.09.2026. Dostavljeni cjenik vrijedi od 16.11.2026. Iznosi preuzeti iz njega bez zasebne povijesne evidencije imaju zvjezdicu na stranici i atribut `status="nepotvrdeno"` u XML-u. Kad ordinacija potvrdi iznos ili datum prve ponude, uredite stavku u oba jezika. Spremanje dodaje novu verziju u arhivu.
 
 Na javnom cjeniku dostupni su „Preuzmi cjenik (XML)” i „Arhiva cjenika”. Aktualni XML dohvaća se putem `/cjenik.xml` i `/de/preise.xml`, a prethodne verzije putem `/cjenik/arhiva` i `/de/preise/archiv`. Nije potrebna prijava. Robots.txt izričito dopušta dohvat tih putanja i datoteka i kada je ostatak razvojne stranice označen za neindeksiranje.
 
@@ -31,12 +31,14 @@ Svaki dan nastaje nova XML verzija za HR i DE i kada nema promjene cijena. Prvi 
 Za uključivanje automatike na cPanel hostingu dodati ovaj cron (svake minute), uz očuvanje drugih cron zadataka:
 
 ```cron
-* * * * * cd /home/amds/martabucan-app && /usr/local/bin/ea-php84 artisan schedule:run >> /home/amds/martabucan-app/storage/logs/scheduler.log 2>&1
+* * * * * cd /home/martabuc/martabucan-app && /opt/alt/php84/usr/bin/php artisan schedule:run >> /dev/null 2>&1
 ```
 
-Nakon deploya pokrenuti `ea-php84 artisan prices:publish-daily` za današnju verziju i `ea-php84 artisan schedule:list` za pregled rasporeda. Ponovno pokretanje prve naredbe istog dana je sigurno. Izlaz i greške dnevne objave spremaju se u `storage/logs/prices-daily.log`; nepotpuni podaci vraćaju izlazni kod 1 i ne zamjenjuju prethodnu verziju. Bez cron unosa dnevna automatika na serveru nije aktivna.
+Nakon deploya pokrenuti `/opt/alt/php84/usr/bin/php artisan prices:publish-daily` za današnju verziju i `/opt/alt/php84/usr/bin/php artisan schedule:list` za pregled rasporeda. Ponovno pokretanje prve naredbe istog dana je sigurno. Izlaz i greške dnevne objave spremaju se u `storage/logs/prices-daily.log`; nepotpuni podaci vraćaju izlazni kod 1 i ne zamjenjuju prethodnu verziju. Bez cron unosa dnevna automatika na serveru nije aktivna.
 
-Pravna osnova provjerena 16. 11. 2026.: [NN 101/2026-1212](https://narodne-novine.nn.hr/clanci/sluzbeni/2026_09_101_1212.html) (datum 10. 9. 2026.), [NN 101/2026-1213](https://narodne-novine.nn.hr/clanci/sluzbeni/2026_09_101_1213.html) (objava XML/CSV, sadržaj, naziv i dostupnost 30 dana) te [NN 110/2026-1309](https://narodne-novine.nn.hr/clanci/sluzbeni/2026_09_110_1309.html) i [NN 110/2026-1310](https://narodne-novine.nn.hr/clanci/sluzbeni/full/2026_09_110_1310.html) (primjena od 17. 11. 2026.). Tehnička funkcionalnost ne potvrđuje povijesnu točnost unesenih iznosa.
+EasyCron svaki dan u 00:15 po Zagrebu poziva `https://www.martabucan.com/cjenik/dnevna-objava`. Odgovor sadrži poveznice na oba dnevna XML-a. Ako nedostaje izdanje, poziv vraća HTTP 503. Ponovljeni pozivi istoga dana koriste već objavljenu verziju dok su podaci jednaki.
+
+Referentni datum i sadržaj cjenika uređuju [NN 132/2026, br. 1583](https://narodne-novine.nn.hr/clanci/sluzbeni/full/2026_11_132_1583.html) i [br. 1584](https://narodne-novine.nn.hr/clanci/sluzbeni/full/2026_11_132_1584.html).
 
 „Postavke” u odjeljku Administracija sadrže SEO, OpenGraph sliku i tekstove, GA4 Measurement ID, Google Search Console potvrdu, Google Maps adresu, društvene poveznice i Meta potvrdu domene. Analitika ostaje isključena dok nije unesen valjan GA4 ID i posjetitelj nije dao privolu. Lokalna domena `.test` uvijek ostaje izvan indeksiranja.
 
