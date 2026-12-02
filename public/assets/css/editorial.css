@@ -548,7 +548,8 @@ h1,h2{text-wrap:balance}.hero h1>span{color:var(--accent)}.serif-accent{color:va
 }
 
 /* Consent controls use equal visual emphasis and native keyboard interaction. */
-.cookie-actions .button{flex:1;min-width:154px}
+.cookie-actions .button { flex: 1 1 154px; min-width: max-content; }
+.cookie-actions button, .cookie-dialog .dialog-actions .button { white-space: nowrap; }
 .cookie-dialog{width:min(600px,calc(100% - 32px));padding:30px;border-radius:4px;max-height:90dvh;overflow:auto}
 .cookie-dialog .dialog-header .icon-button{width:42px;height:42px;font-size:21px}
 .cookie-dialog h2{font-size:30px;line-height:1.25;font-weight:550;letter-spacing:-.9px;margin-bottom:18px}
@@ -562,9 +563,9 @@ h1,h2{text-wrap:balance}.hero h1>span{color:var(--accent)}.serif-accent{color:va
 .cookie-dialog .consent-option input::before{content:"";position:absolute;width:18px;height:18px;left:3px;top:3px;border-radius:50%;background:var(--paper);box-shadow:0 1px 3px rgba(var(--ink-rgb),.16)}
 .cookie-dialog .consent-option input:checked{background:var(--accent);border-color:var(--accent)}
 .cookie-dialog .consent-option input:checked::before{left:21px}
-.cookie-dialog .dialog-actions{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:24px}
-.cookie-dialog .dialog-actions .button{font-size:14px;padding:14px 16px;min-height:50px}
-@media(max-width:640px){.cookie-dialog{padding:24px 20px}.cookie-dialog h2{font-size:27px}.cookie-dialog .consent-option{gap:16px}.cookie-dialog .dialog-actions{gap:10px}.cookie-dialog .dialog-actions .button{font-size:13px;padding:12px 9px}.cookie-actions .button{min-width:0;font-size:13px}.cookie-dialog .always-on{white-space:normal;text-align:right;min-width:60px}}
+.cookie-dialog .dialog-actions{display:flex;flex-wrap:wrap;gap:14px;margin-top:24px}
+.cookie-dialog .dialog-actions .button{flex:1 1 0;min-width:max-content;font-size:14px;padding:14px 16px;min-height:50px}
+@media(max-width:640px){.cookie-dialog{padding:24px 20px}.cookie-dialog h2{font-size:27px}.cookie-dialog .consent-option{gap:16px}.cookie-dialog .dialog-actions{gap:10px}.cookie-dialog .dialog-actions .button{font-size:13px;padding:12px 9px}.cookie-actions .button{flex-basis:0;font-size:13px}.cookie-dialog .always-on{white-space:normal;text-align:right;min-width:60px}}
 @media(forced-colors:active){.cookie-dialog .consent-option input{appearance:auto;-webkit-appearance:auto}.cookie-dialog .consent-option input::before{display:none}}
 
 /* Safe CMS formatting follows the existing section typography. */
