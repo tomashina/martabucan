@@ -26,6 +26,16 @@ XML sadrži naziv usluge, aktualnu i sidrenu cijenu, datum sidrenja, informaciju
 
 Pri spremanju promijenjenih podataka nastaje zapis u tablici `price_list_versions`. Svaki zapis čuva vlastite iznose, nazive, adresu i datum objave. Preuzimanje ili izmjena uvodnog teksta ne stvara novu verziju. Povratak na ranije iznose stvara novu verziju. Verzije se ne brišu automatski, pa ostaju dostupne najmanje 30 dana. U backup baze uključiti i ovu tablicu. XML se objavljuje samo kada sve usluge imaju aktualnu i sidrenu cijenu te datum sidrenja; CMS sprječava uklanjanje tih podataka iz već objavljenog cjenika.
 
+Svaki dan nastaje nova XML verzija za HR i DE i kada nema promjene cijena. Prvi pokušaj je u 00:05 u vremenskoj zoni Europe/Zagreb. Scheduler ponavlja provjeru svakog sata u petoj minuti radi oporavka nakon nedostupnosti servera. Ako današnja verzija s istim podacima već postoji, ne stvara duplikat. Izmjene cijena tijekom dana i dalje odmah stvaraju dodatne verzije. Mijenjaju se samo broj pohrane i vrijeme objave; iznosi, sidreni datumi i datum važenja ostaju isti. Propušteni dani ne popunjavaju se naknadno lažnim datumima objave.
+
+Za uključivanje automatike na cPanel hostingu dodati ovaj cron (svake minute), uz očuvanje drugih cron zadataka:
+
+```cron
+* * * * * cd /home/amds/martabucan-app && /usr/local/bin/ea-php84 artisan schedule:run >> /home/amds/martabucan-app/storage/logs/scheduler.log 2>&1
+```
+
+Nakon deploya pokrenuti `ea-php84 artisan prices:publish-daily` za današnju verziju i `ea-php84 artisan schedule:list` za pregled rasporeda. Ponovno pokretanje prve naredbe istog dana je sigurno. Izlaz i greške dnevne objave spremaju se u `storage/logs/prices-daily.log`; nepotpuni podaci vraćaju izlazni kod 1 i ne zamjenjuju prethodnu verziju. Bez cron unosa dnevna automatika na serveru nije aktivna.
+
 Pravna osnova provjerena 16. 11. 2026.: [NN 101/2026-1212](https://narodne-novine.nn.hr/clanci/sluzbeni/2026_09_101_1212.html) (datum 10. 9. 2026.), [NN 101/2026-1213](https://narodne-novine.nn.hr/clanci/sluzbeni/2026_09_101_1213.html) (objava XML/CSV, sadržaj, naziv i dostupnost 30 dana) te [NN 110/2026-1309](https://narodne-novine.nn.hr/clanci/sluzbeni/2026_09_110_1309.html) i [NN 110/2026-1310](https://narodne-novine.nn.hr/clanci/sluzbeni/full/2026_09_110_1310.html) (primjena od 17. 11. 2026.). Tehnička funkcionalnost ne potvrđuje povijesnu točnost unesenih iznosa.
 
 „Postavke” u odjeljku Administracija sadrže SEO, OpenGraph sliku i tekstove, GA4 Measurement ID, Google Search Console potvrdu, Google Maps adresu, društvene poveznice i Meta potvrdu domene. Analitika ostaje isključena dok nije unesen valjan GA4 ID i posjetitelj nije dao privolu. Lokalna domena `.test` uvijek ostaje izvan indeksiranja.

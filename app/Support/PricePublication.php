@@ -53,17 +53,19 @@ class PricePublication
         return $payload && $latest && hash_equals($latest->content_hash, $this->hash($payload)) ? $latest : null;
     }
 
-    public function publish(string $locale): ?PriceListVersion
+    public function publish(string $locale, bool $ensureToday = false): ?PriceListVersion
     {
-        return DB::transaction(function () use ($locale) {
+        return DB::transaction(function () use ($locale, $ensureToday) {
             // Serialize saves for this language. Versions are append-only, including A -> B -> A changes.
             SiteContent::where('key', SiteContent::storageKey('prices', $locale))->lockForUpdate()->first();
             $payload = $this->payload($locale);
             if (!$payload) return null;
             $hash = $this->hash($payload);
             $latest = PriceListVersion::where('locale', $locale)->latest('id')->first();
-            if ($latest && hash_equals($latest->content_hash, $hash)) return $latest;
-            return PriceListVersion::create(['locale' => $locale, 'content_hash' => $hash, 'payload' => $payload, 'published_at' => now()]);
+            $publishedAt = now('Europe/Zagreb');
+            $publishedToday = $latest && $latest->published_at->timezone('Europe/Zagreb')->isSameDay($publishedAt);
+            if ($latest && hash_equals($latest->content_hash, $hash) && (!$ensureToday || $publishedToday)) return $latest;
+            return PriceListVersion::create(['locale' => $locale, 'content_hash' => $hash, 'payload' => $payload, 'published_at' => $publishedAt]);
         });
     }
 }

@@ -1,6 +1,9 @@
 <?php
 use App\Models\User;
+use App\Support\PricePublication;
+use App\Support\SiteLocale;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Schedule;
 use Illuminate\Support\Facades\Validator;
 
 Artisan::command('cms:create-admin {--master : Kreiraj zaštićenog master administratora}', function () {
@@ -16,3 +19,24 @@ Artisan::command('cms:create-admin {--master : Kreiraj zaštićenog master admin
     $user->save();
     $this->info('Administrator je kreiran. Prijava: '.url('/admin/prijava'));
 })->purpose('Sigurno kreiranje CMS administratora bez zadane lozinke');
+
+Artisan::command('prices:publish-daily', function (PricePublication $publication) {
+    $failed = false;
+    foreach (array_keys(SiteLocale::LANGUAGES) as $locale) {
+        $version = $publication->publish($locale, ensureToday: true);
+        if (!$version) {
+            $this->error(strtoupper($locale).': cjenik nije potpun; dnevna XML verzija nije objavljena.');
+            $failed = true;
+            continue;
+        }
+        $this->info(strtoupper($locale).': '.$version->filename());
+    }
+    return $failed ? 1 : 0;
+})->purpose('Objavi današnju XML verziju cjenika na oba jezika, bez duplikata');
+
+// First attempt at 00:05 Zagreb time; retry hourly after an outage or incomplete data.
+Schedule::command('prices:publish-daily')
+    ->hourlyAt(5)
+    ->timezone('Europe/Zagreb')
+    ->withoutOverlapping(10)
+    ->appendOutputTo(storage_path('logs/prices-daily.log'));
